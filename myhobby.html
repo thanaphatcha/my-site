@@ -1,1 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <title>My hobby</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --ink: #2b2118;
+      --accent: #7ecbdf;
+    }
+    body {
+      margin: 0;
+      font-family: Kanit;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header, main, footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1, h2 { color: var(--accent); }
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid #e7dccd;
+      border-radius: 12px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+    nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: var(--accent);
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    nav a:hover {
+      background: var(--accent);
+      color: var(--surface);
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 475px) {
+      .cards { grid-template-columns: repeat(1, 1fr); gap : 12px;}
+      nav { flex-direction: column;}
+    }
+    .btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    body.dark {
+      --bg: #1c1917;
+      --surface: #292524;
+      --ink: #f5f5f4;
+      --accent: #71cbff;
+    }
+    #bmi label { display: block; margin: 8px 0; }
+    #bmi input { font: inherit; padding: 6px 10px; width: 120px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My hobby</h1>
+    <p>ชวนเพื่อนมาขยับร่างกาย จากเด็ก ม.4 ที่ชอบออกกำลังกาย</p>
+    <button id="themeBtn" class="btn">สลับโหมดสี</button>
+    <nav>
+      <a href="#about">แนะนำ</a>
+      <a href="#tips">เคล็ดลับ</a>
+      <a href="#bmi">BMI</a>
+      <a href="#gallery">รูปภาพ</a>
+      <a href="#faq">คำถาม</a>
+    </nav>
+  </header>
 
+  <main>
+    <section id="about">
+      <h2>ทำไมถึงชอบออกกำลังกาย</h2>
+      <p>เริ่มจากวิ่งรอบสนามโรงเรียนกับเพื่อนตอนเย็น ตอนนี้ออกกำลังกายสัปดาห์ละ 3 วัน รู้สึกสดชื่นและนอนหลับดีขึ้น</p>
+    </section>
+
+    <section id="tips">
+      <h2>เคล็ดลับง่าย ๆ</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>อบอุ่นร่างกายก่อน</h3>
+          <p>ยืดเหยียดและเดินช้า ๆ 5 นาที ช่วยลดการบาดเจ็บ</p>
+        </article>
+        <article class="card">
+          <h3>เริ่มทีละน้อย</h3>
+          <p>เดินเร็วหรือวิ่ง 15 นาทีก่อน แล้วค่อยเพิ่มเวลาทีละนิด</p>
+        </article>
+        <article class="card">
+          <h3>ดื่มน้ำให้พอ</h3>
+          <p>จิบน้ำก่อน ระหว่าง และหลังออกกำลังกาย</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="bmi">
+      <h2>คำนวณ BMI</h2>
+      <p>กรอกน้ำหนักและส่วนสูง แล้วกดปุ่ม</p>
+      <label>วันเกิด (พ.ศ.) <input id="weight" type="date" placeholder="เช่น 50"></label>
+      <button id="bmiBtn" class="btn">คำนวณ</button>
+      <p id="bmiResult"></p>
+    </section>
+
+    <section id="gallery">
+      <h2>ภาพจากสนาม</h2>
+      <img src="https://lh3.googleusercontent.com/a/ACg8ocKbxIAFlfcgZqq4rbYrA_PPeM1bvPu9uaMP0qLb9y4OJlvLGA=s32-c-mo alt="ลู่วิ่งในสนามโรงเรียนตอนเย็น" width="480">
+      <p>วิ่งรอบสนามโรงเรียนหลังเลิกเรียนกับเพื่อน ๆ</p>
+    </section>
+
+    <section id="faq">
+      <h2>คำถามที่พบบ่อย</h2>
+      <h3>เขียนโค้ดเก่งไหม?</h3>
+      <button id="faqBtn" class="btn" aria-expanded="false">ดูคำตอบ</button>
+      <p id="faqAnswer" class="hidden">ไม่จำเป็นต้องเขียนโค้ดเก่งก็สามาถสร้างเว็บได้ ขอเพียงแค่คุยกับ AI รู้เรื่อง</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>จัดทำโดย นายธนภัทร จันทะสีหา ชั้น ม.4/6 เลขที่ 12</p>
+  </footer>
+  <script>
+    // จุดที่ 1: ปุ่มแสดง/ซ่อนคำตอบ
+    const faqBtn = document.querySelector("#faqBtn");
+    const faqAnswer = document.querySelector("#faqAnswer");
+    faqBtn.addEventListener("click", function () {
+      faqAnswer.classList.toggle("hidden");
+      const open = !faqAnswer.classList.contains("hidden");
+      faqBtn.textContent = open ? "ซ่อนคำตอบ" : "ดูคำตอบ";
+      faqBtn.setAttribute("aria-expanded", open);
+    });
+
+    // จุดที่ 2: ปุ่มเปลี่ยนโหมดสี
+    const themeBtn = document.querySelector("#themeBtn");
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+    });
+
+    // จุดที่ 3: รับตัวเลขแล้วคำนวณ BMIห
+    const bmiBtn = document.querySelector("#bmiBtn");
+    const weightInput = document.querySelector("#weight");
+    const heightInput = document.querySelector("#height");
+    const bmiResult = document.querySelector("#bmiResult");
+    bmiBtn.addEventListener("click", function () {
+      const weight = Number(weightInput.value);
+      const height = Number(heightInput.value) / 100;
+      const bmi = weight / (height * height);
+      bmiResult.textContent = "BMI ของคุณคือ " + bmi.toFixed(1);
+    });
+  </script>
+</body>
+</html>
