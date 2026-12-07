@@ -10,145 +10,260 @@
   <style>
     * { box-sizing: border-box; }
     :root {
-      --bg: #ffffff;
+      --bg: #f3f8f9;
       --surface: #ffffff;
-      --ink: #2b2118;
-      --accent: #7ecbdf;
+      --soft: #e3f1f4;
+      --ink: #18282c;
+      --muted: #52676c;
+      --accent: #1f7a8c;
+      --on-accent: #ffffff;
+      --border: #d6e6ea;
     }
     body {
       margin: 0;
-      font-family: Kanit;
+      font-family: 'Kanit', sans-serif;
       line-height: 1.6;
       background: var(--bg);
       color: var(--ink);
     }
-    header, main, footer {
+    .wrap {
       max-width: 960px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 0 16px;
     }
-    h1, h2 { color: var(--accent); }
-    .card {
-      background: var(--surface);
-      padding: 16px;
-      border: 1px solid #e7dccd;
-      border-radius: 12px;
+    a { 
+        color: var(--accent); 
+        text-decoration: none; 
     }
-    img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 12px;
+
+    /* ส่วนหัว: แถบสีเต็มความกว้าง */
+    header {
+      background: var(--accent);
+      color: var(--on-accent);
+      padding: 16px 0 56px;
     }
-    nav {
+    .topbar {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
     }
+    header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 48px 0 8px;
+    }
+    header p {
+      font-size: 18px;
+      font-weight: 300;
+      margin: 0;
+      opacity: 0.9;
+    }
+    nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
     nav a {
-      color: var(--accent);
-      padding: 6px 14px;
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      text-decoration: none;
+      color: var(--on-accent);
+      padding: 4px 12px;
+      border-radius: 6px;
     }
     nav a:hover {
-      background: var(--accent);
-      color: var(--surface);
+      background: var(--on-accent);
+      color: var(--accent);
     }
+
+    /* เนื้อหา */
+    main { padding: 8px 0 32px; }
+    section { margin: 40px 0; }
+    h2 {
+      font-size: 24px;
+      margin: 0 0 16px;
+      padding-left: 12px;
+      border-left: 5px solid var(--accent);
+    }
+    h3 { margin: 0 0 4px; }
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+    }
+
+    .card1 {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-bottom: 8px solid var(--accent);
+      border-radius: 8px;
+    }
+
+    .card p { margin: 0; color: var(--muted); }
     .cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
-    @media (max-width: 475px) {
-      .cards { grid-template-columns: repeat(1, 1fr); gap : 12px;}
-      nav { flex-direction: column;}
+    .works {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
     }
+    .works img { display: block; margin-bottom: 8px; }
+    .panel {
+      background: var(--soft);
+      padding: 20px;
+      border-radius: 8px;
+    }
+    .panel p:first-child { margin-top: 0; }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* ปุ่ม */
     .btn {
       background: var(--accent);
-      color: var(--surface);
+      color: var(--on-accent);
       border: 0;
       padding: 8px 16px;
-      border-radius: 8px;
+      border-radius: 6px;
       font: inherit;
       cursor: pointer;
     }
-    .hidden { display: none; }
-    body.dark {
-      --bg: #1c1917;
-      --surface: #292524;
-      --ink: #f5f5f4;
-      --accent: #71cbff;
+    header .btn {
+      background: transparent;
+      border: 1px solid var(--on-accent);
     }
-    #bmi label { display: block; margin: 8px 0; }
-    #bmi input { font: inherit; padding: 6px 10px; width: 120px; }
+    .hidden { display: none; }
+
+    #fortune label { display: block; margin: 8px 0; }
+    #fortune input {
+      font: inherit;
+      padding: 6px 10px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    #fortuneResult { font-weight: 500; }
+
+    footer {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 16px 0;
+    }
+    footer p { margin: 0; }
+
+    body.dark {
+      --bg: #0f1a1c;
+      --surface: #182628;
+      --soft: #1d3034;
+      --ink: #e3eff1;
+      --muted: #a3b8bc;
+      --accent: #7ecbdf;
+      --on-accent: #0f1a1c;
+      --border: #2a3d40;
+    }
+
+    @media (max-width: 475px) {
+      .cards { grid-template-columns: 1fr; gap: 12px; }
+      .works { grid-template-columns: 1fr; }
+      header h1 { font-size: 36px; margin-top: 24px; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>My hobby</h1>
-    <p>ชวนเพื่อนมาขยับร่างกาย จากเด็ก ม.4 ที่ชอบออกกำลังกาย</p>
-    <button id="themeBtn" class="btn">สลับโหมดสี</button>
-    <nav>
-      <a href="#about">แนะนำ</a>
-      <a href="#tips">เคล็ดลับ</a>
-      <a href="#bmi">BMI</a>
-      <a href="#gallery">รูปภาพ</a>
-      <a href="#faq">คำถาม</a>
-    </nav>
+    <div class="wrap">
+      <div class="topbar">
+        <nav>
+          <a href="#about">แนะนำ</a>
+          <a href="#tips">เคล็ดลับ</a>
+          <a href="#fortune">ดูดวง</a>
+          <a href="#gallery">รูปภาพ</a>
+          <a href="#faq">คำถาม</a>
+        </nav>
+        <button id="themeBtn" class="btn">สลับโหมดสี</button>
+      </div>
+      <h1>My hobby</h1>
+      <p>การสร้างเว็บแอปมาอำนวยความสะดวกในชีวิตประจำวัน</p>
+    </div>
   </header>
 
-  <main>
+  <main class="wrap">
     <section id="about">
-      <h2>ทำไมถึงชอบออกกำลังกาย</h2>
-      <p>เริ่มจากวิ่งรอบสนามโรงเรียนกับเพื่อนตอนเย็น ตอนนี้ออกกำลังกายสัปดาห์ละ 3 วัน รู้สึกสดชื่นและนอนหลับดีขึ้น</p>
+      <h2>เริ่มต้นได้ยังไง</h2>
+      <p>ผมอยากได้เครื่องมือช่วยจัดการงานของตัวเอง เช่น ตารางเรียนหรือเช็กลิสต์การบ้าน เลยลองเล่าให้ AI ฟังว่าอยากได้อะไร แล้วให้ AI ช่วยเขียนโค้ดให้</p>
     </section>
 
     <section id="tips">
       <h2>เคล็ดลับง่าย ๆ</h2>
       <div class="cards">
         <article class="card">
-          <h3>อบอุ่นร่างกายก่อน</h3>
-          <p>ยืดเหยียดและเดินช้า ๆ 5 นาที ช่วยลดการบาดเจ็บ</p>
+          <h3>อธิบายให้ชัด</h3>
+          <p>บอก AI ให้ครบว่าเว็บนี้ใช้ทำอะไร ต้องมีปุ่มหรือช่องกรอกอะไรบ้าง และอยากให้หน้าตาออกมาแบบไหน</p>
         </article>
         <article class="card">
-          <h3>เริ่มทีละน้อย</h3>
-          <p>เดินเร็วหรือวิ่ง 15 นาทีก่อน แล้วค่อยเพิ่มเวลาทีละนิด</p>
+          <h3>ทำทีละขั้น</h3>
+          <p>ให้ AI ทำส่วนหลักก่อน แล้วค่อยขอเพิ่มทีละอย่าง</p>
         </article>
         <article class="card">
-          <h3>ดื่มน้ำให้พอ</h3>
-          <p>จิบน้ำก่อน ระหว่าง และหลังออกกำลังกาย</p>
+          <h3>ลองใช้เองทุกครั้ง</h3>
+          <p>ลองกดทุกปุ่มด้วยตัวเอง ถ้าเจอข้อผิดพลาดก็แคปหน้าจอส่งให้ AI ช่วยแก้</p>
         </article>
       </div>
     </section>
 
-    <section id="bmi">
-      <h2>คำนวณ BMI</h2>
-      <p>กรอกน้ำหนักและส่วนสูง แล้วกดปุ่ม</p>
-      <label>วันเกิด (พ.ศ.) <input id="weight" type="date" placeholder="เช่น 50"></label>
-      <button id="bmiBtn" class="btn">คำนวณ</button>
-      <p id="bmiResult"></p>
+    <section id="fortune">
+      <h2>ดูดวงตามวันเกิด</h2>
+      <div class="panel">
+        <p>เลือกวันเกิดของคุณ แล้วกดปุ่มดูดวง</p>
+        <label>วันเกิด <input id="birthday" type="date"></label>
+        <button id="fortuneBtn" class="btn">ดูดวง</button>
+        <p id="fortuneResult"></p>
+      </div>
     </section>
 
     <section id="gallery">
-      <h2>ภาพจากสนาม</h2>
-      <img src="https://lh3.googleusercontent.com/a/ACg8ocKbxIAFlfcgZqq4rbYrA_PPeM1bvPu9uaMP0qLb9y4OJlvLGA=s32-c-mo alt="ลู่วิ่งในสนามโรงเรียนตอนเย็น" width="480">
-      <p>วิ่งรอบสนามโรงเรียนหลังเลิกเรียนกับเพื่อน ๆ</p>
+      <h2>ผลงานที่ทำด้วย AI</h2>
+      <div class="works">
+        <article class="card1">
+          <img src="https://i.postimg.cc/ZndFc4LY/Screenshot-2026-12-06-174201.png" alt="หน้าเว็บ courseroom.in.th">
+          <h3><a href="https://courseroom.in.th ">courseroom.in.th</a></h3>
+          <p>เว็บเช็กสำหรับรวบรวมคอร์สเรียนฟรีตามยูทูปมาดองไว้ดูทีเดียว</p>
+        </article>
+        <article class="card1">
+          <img src="https://i.postimg.cc/SNcHQhpn/Screenshot-2026-12-06-175941.png" alt="หน้าเว็บ lib.alvis.ink">
+          <h3><a href="https://lib.alvis.ink" >lib.alvis.ink</a></h3>
+          <p>Prototype งานพื้นฐานนวัตกรรม</p>
+        </article>
+      </div>
     </section>
 
     <section id="faq">
       <h2>คำถามที่พบบ่อย</h2>
-      <h3>เขียนโค้ดเก่งไหม?</h3>
-      <button id="faqBtn" class="btn" aria-expanded="false">ดูคำตอบ</button>
-      <p id="faqAnswer" class="hidden">ไม่จำเป็นต้องเขียนโค้ดเก่งก็สามาถสร้างเว็บได้ ขอเพียงแค่คุยกับ AI รู้เรื่อง</p>
+      <div class="panel">
+        <h3>ต้องเขียนโค้ดเก่งไหม?</h3>
+        <button id="faqBtn" class="btn" aria-expanded="false">ดูคำตอบ</button>
+        <p id="faqAnswer" class="hidden">ไม่จำเป็นครับ ขอแค่อธิบายสิ่งที่อยากได้ให้ AI เข้าใจ ก็ทำเว็บได้แล้ว</p>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p>จัดทำโดย นายธนภัทร จันทะสีหา ชั้น ม.4/6 เลขที่ 12</p>
+    <div class="wrap">
+      <p>จัดทำโดย นายธนภัทร จันทะสีหา ชั้น ม.4/6 เลขที่ 12</p>
+    </div>
   </footer>
   <script>
-    // จุดที่ 1: ปุ่มแสดง/ซ่อนคำตอบ
+
     const faqBtn = document.querySelector("#faqBtn");
     const faqAnswer = document.querySelector("#faqAnswer");
     faqBtn.addEventListener("click", function () {
@@ -158,22 +273,35 @@
       faqBtn.setAttribute("aria-expanded", open);
     });
 
-    // จุดที่ 2: ปุ่มเปลี่ยนโหมดสี
+
     const themeBtn = document.querySelector("#themeBtn");
     themeBtn.addEventListener("click", function () {
       document.body.classList.toggle("dark");
     });
 
-    // จุดที่ 3: รับตัวเลขแล้วคำนวณ BMIห
-    const bmiBtn = document.querySelector("#bmiBtn");
-    const weightInput = document.querySelector("#weight");
-    const heightInput = document.querySelector("#height");
-    const bmiResult = document.querySelector("#bmiResult");
-    bmiBtn.addEventListener("click", function () {
-      const weight = Number(weightInput.value);
-      const height = Number(heightInput.value) / 100;
-      const bmi = weight / (height * height);
-      bmiResult.textContent = "BMI ของคุณคือ " + bmi.toFixed(1);
+    const fortuneBtn = document.querySelector("#fortuneBtn");
+    const birthdayInput = document.querySelector("#birthday");
+    const fortuneResult = document.querySelector("#fortuneResult");
+
+    const dayNames = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const fortunes = [
+      "เป็นคนมั่นใจและชอบเป็นผู้นำ สีมงคลของคุณคือสีแดง",
+      "เป็นคนใจดีและเข้ากับคนอื่นได้ง่าย สีมงคลของคุณคือสีเหลือง",
+      "เป็นคนกล้าและลงมือทำจริง สีมงคลของคุณคือสีชมพู",
+      "เป็นคนพูดเก่งและเรียนรู้เร็ว สีมงคลของคุณคือสีเขียว",
+      "เป็นคนรักการเรียนและมีเหตุผล สีมงคลของคุณคือสีส้ม",
+      "เป็นคนอารมณ์ดีและมีหัวศิลปะ สีมงคลของคุณคือสีฟ้า",
+      "เป็นคนอดทน ทำอะไรแล้วทำจนสำเร็จ สีมงคลของคุณคือสีม่วง"
+    ];
+
+    fortuneBtn.addEventListener("click", function () {
+      if (birthdayInput.value === "") {
+        fortuneResult.textContent = "กรุณาเลือกวันเกิดก่อน";
+        return;
+      }
+      const birthday = new Date(birthdayInput.value);
+      const day = birthday.getDay(); // 0 = อาทิตย์, 1 = จันทร์, ... 6 = เสาร์
+      fortuneResult.textContent = "คุณเกิดวัน" + dayNames[day] + " " + fortunes[day];
     });
   </script>
 </body>
