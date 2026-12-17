@@ -3,160 +3,309 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>บันทึกออกกำลังกาย</title>
+  <title>บันทึกแคลอรีประจำวัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
+    body { font-family: "Kanit", sans-serif; font-weight: 300; background: #f0fdf4; color: #1f2937; padding: 20px; }
     .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
     h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
     label { display: block; margin: 8px 0; }
     input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
     button { background: #15803d; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
-    #result { font-weight: bold; }
+    button.light { background: #e2f0e6; color: #15803d; }
     input[type=number] { width: 90px; }
     .goal { color: #15803d; }
+    .bad { color: #dc2626; }
+    .radio { display: inline; margin-right: 12px; }
+    .error { display: block; color: #dc2626; font-size: 14px; }
+    .big { font-size: 20px; font-weight: bold; margin: 4px 0; }
+    .small { color: #6b7280; font-size: 14px; }
+    .bar { background: #d1e7d9; border-radius: 99px; height: 12px; overflow: hidden; margin: 8px 0; }
+    .bar div { background: #15803d; height: 100%; width: 0; }
+    .bar div.over { background: #dc2626; }
+    .hidden { display: none; }
+    footer { max-width: 420px; color: #6b7280; font-size: 14px; margin-top: 12px; text-align: center; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>บันทึกออกกำลังกาย</h1>
-    <label>กิจกรรม
-      <select id="activity">
-        <option>วิ่ง</option>
-        <option>เดินเร็ว</option>
-        <option>กระโดดเชือก</option>
-        <option>ว่ายน้ำ</option>
-      </select>
-    </label>
-    <label>กี่นาที <input id="minutes" type="number" min="1"></label>
-    <button id="addBtn">บันทึก</button>
-    <button id="resetBtn">เริ่มสัปดาห์ใหม่</button>
-    <p id="total"></p>
-    <p id="last"></p>
-    <p id="count"></p>
-    <p id="message"></p>
+    <h1>บันทึกแคลอรีประจำวัน</h1>
+
+    <!-- หน้า 1: กรอกข้อมูลพื้นฐาน (ตอนยังไม่มีข้อมูล หรือหลังกดรีเซ็ต) -->
+    <div id="setupView">
+      <p class="small">กรอกข้อมูลพื้นฐานครั้งแรก เพื่อคำนวณพลังงานที่ควรได้ต่อวัน</p>
+
+      <label>ชื่อเล่น <input id="nameInput" type="text"></label>
+      <span class="error" id="nameError"></span>
+
+      <label>วันเกิด <input id="birthInput" type="date"></label>
+      <span class="error" id="birthError"></span>
+
+      <label>เพศ
+        <label class="radio"><input type="radio" name="sex" value="1"> ชาย</label>
+        <label class="radio"><input type="radio" name="sex" value="0"> หญิง</label>
+      </label>
+      <span class="error" id="sexError"></span>
+
+      <label>น้ำหนัก (กก.) <input id="weightInput" type="number" min="20" max="300" step="0.1"></label>
+      <span class="error" id="weightError"></span>
+
+      <label>ส่วนสูง (ซม.) <input id="heightInput" type="number" min="100" max="250" step="0.1"></label>
+      <span class="error" id="heightError"></span>
+
+      <label>ระดับกิจกรรม
+        <select id="levelInput">
+          <option value="0">นั่งทำงาน/ไม่ออกกำลังกาย</option>
+          <option value="1">ออกกำลังกายเบาๆ 1–3 วัน/สัปดาห์</option>
+          <option value="2">ออกกำลังกายปานกลาง 4–5 วัน/สัปดาห์</option>
+          <option value="3">ออกกำลังกายหนัก 6–7 วัน/สัปดาห์</option>
+          <option value="4">หนักมาก/ใช้แรงงาน</option>
+        </select>
+      </label>
+
+      <button id="saveInfoBtn">บันทึกข้อมูล</button>
+      <p id="setupMessage" class="bad"></p>
+    </div>
+
+    <!-- หน้า 2: มีข้อมูลแล้ว แสดงแคลที่ควรกิน และบันทึกที่กินไป -->
+    <div id="mainView" class="hidden">
+      <p id="hello"></p>
+      <p class="small">พลังงานที่ควรได้ต่อวัน</p>
+      <p class="big" id="target"></p>
+      <p class="small" id="macro"></p>
+
+      <label>วันนี้กินไปอีก <input id="eatInput" type="number" min="1" step="any"> kcal</label>
+      <span class="error" id="eatError"></span>
+      <button id="eatBtn">บันทึก</button>
+
+      <div class="bar"><div id="barFill"></div></div>
+      <p id="eatenText"></p>
+      <p id="remainText"></p>
+      <p class="small" id="lastText"></p>
+
+      <button id="resetFoodBtn" class="light">รีเซ็ตอาหารวันนี้</button>
+      <button id="resetInfoBtn" class="light">แก้ไข/รีเซ็ตข้อมูล</button>
+    </div>
   </div>
 
+  <footer>จัดทำโดย นายธนภัทร จันทะสีหา ชั้น ม.4/6 เลขที่ 12</footer>
+
   <script>
-
-    const name = localStorage.getItem("Name") || 0
-    const birthRaw = localStorage.getItem("Birth");
-    const birthdate = birthRaw ? new Date(birthRaw) : new Date()
-    const p1 = Number(localStorage.getItem("P1")) || 0
-    const p2 = Number(localStorage.getItem("P2")) || 0
-    const p3 = Number(localStorage.getItem("P3")) || 0
-    const p4 = Number(localStorage.getItem("P4")) || 0
-    const arr = [1.2, 1.375, 1.55, 1.725]
-
-    const targetDate = targetDateString ? new Date(targetDateString) : new Date();
-    let age = targetDate.getFullYear() - birthdate.getFullYear();
-
-    const monthDiff = targetDate.getMonth() - birthdate.getMonth();
-    const dayDiff = targetDate.getDate() - birthdate.getDate();
-
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-        age--;
-    }
-
-
-
-    const cal = ((10*p2) + (6.25*p3) - (5*age) + 5*p1 - 161*(1-p1))*arr[p4];
-
     /*
-    
+    AI Overview (สรุปสูตรที่ใช้)
 
-AI Overview
-
-การคำนวณปริมาณ คาร์โบไฮเดรต โปรตีน และไขมัน ต่อวัน เริ่มจากการหาค่าพลังงานพื้นฐาน (BMR) และพลังงานที่ใช้จริงต่อวัน (TDEE) จากเพศ อายุ น้ำหนัก ส่วนสูง และระดับกิจกรรม แล้วจึงแบ่งสัดส่วนสารอาหารให้เหมาะสมกับเป้าหมาย
-
-ขั้นตอนการคำนวณแบบทีละขั้น
-
-
-1. หาพลังงานพื้นฐานต่อวัน (BMR) ด้วยสูตร Mifflin-St Jeor
-
-• ผู้ชาย: (10 × น้ำหนัก [กก.]) + (6.25 × ส่วนสูง [ซม.]) − (5 × อายุ [ปี]) + 5
-• ผู้หญิง: (10 × น้ำหนัก [กก.]) + (6.25 × ส่วนสูง [ซม.]) − (5 × อายุ [ปี]) − 161
-
-2. คูณระดับกิจกรรมเพื่อหาพลังงานรวมต่อวัน (TDEE)
-
-• นั่งทำงาน/ไม่ออกกำลังกาย: BMR × 1.2
-• ออกกำลังกายเบาๆ (1–3 วัน/สัปดาห์): BMR × 1.375
-• ออกกำลังกายปานกลาง (4–5 วัน/สัปดาห์): BMR × 1.55
-• ออกกำลังกายหนัก (6–7 วัน/สัปดาห์): BMR × 1.725
-• ออกกำลังกายหนักมาก/ใช้แรงงาน: BMR × 1.9
-ปรับแคลอรีเป้าหมายตามจุดประสงค์: ลดน้ำหนักให้ลดลงประมาณ 300–500 กิโลแคลอรี/วัน (โดยทั่วไปไม่ควรต่ำกว่า 1,200 กิโลแคลอรี/วัน สำหรับผู้หญิง และ 1,500–1,600 กิโลแคลอรี/วัน สำหรับผู้ชาย และไม่ควรต่ำกว่าค่า BMR) หากต้องการเพิ่มน้ำหนักหรือสร้างกล้ามเนื้อ สามารถเพิ่มจาก TDEE ประมาณ 10–15%
-
-3. แปลงแคลอรีเป้าหมายเป็นกรัมสารอาหาร
-
-พลังงานต่อ 1 กรัมของแต่ละสารอาหาร:
-• โปรตีน: 4 กิโลแคลอรี/กรัม
-• คาร์โบไฮเดรต: 4 กิโลแคลอรี/กรัม
-• ไขมัน: 9 กิโลแคลอรี/กรัม
-สูตรคำนวณกรัม:
-• โปรตีน (กรัม): อิงตามน้ำหนักตัวและกิจกรรม เช่น คนทั่วไปไม่ค่อยออกกำลังกาย ~0.8–1.0 กรัม/กก./วัน, ออกกำลังกายหรือสร้างกล้ามเนื้อ ~1.2–2.0 กรัม/กก./วัน และช่วงลดไขมันรักษากล้ามเนื้อ ~1.6–2.2 กรัม/กก./วัน (หรือคิดเป็น 10–35% ของพลังงานรวม)
-• ไขมัน (กรัม): กำหนดไว้ประมาณ 20–35% ของพลังงานรวมต่อวัน (หรือราว 0.7–0.9 กรัม/กก./วัน สำหรับผู้ใหญ่ทั่วไป)
-• คาร์โบไฮเดรต (กรัม): ใช้พลังงานที่เหลือจากโปรตีนและไขมัน แล้วหารด้วย 4 ตามสูตร [แคลอรีเป้าหมาย − (โปรตีน × 4) − (ไขมัน × 9)] ÷ 4 (โดยทั่วไปสัดส่วนคาร์บมักอยู่ที่ราว 40–65% ของพลังงานรวม ขึ้นกับเป้าหมายและระดับกิจกรรม)
-
-ตัวอย่างการคำนวณ
-
-สมมติ ผู้หญิง อายุ 30 ปี สูง 160 ซม. หนัก 55 กก. ออกกำลังกายเบาๆ 1–3 วัน/สัปดาห์:
-1. BMR: (10 × 55) + (6.25 × 160) − (5 × 30) − 161 = 550 + 1,000 − 150 − 161 = 1,239 กิโลแคลอรี
-2. TDEE: 1,239 × 1.375 ≈ 1,704 กิโลแคลอรี/วัน
-3. สารอาหาร (กรณีรักษาน้ำหนักที่ ~1,700 กิโลแคลอรี):
-	• โปรตีน (1.4 กรัม/กก.): 55 × 1.4 ≈ 77 กรัม (308 กิโลแคลอรี)
-	• ไขมัน (25% ของพลังงาน): (1,700 × 0.25) ÷ 9 ≈ 47 กรัม (425 กิโลแคลอรี)
-	• คาร์โบไฮเดรต (พลังงานที่เหลือ): (1,700 − 308 − 425) ÷ 4 ≈ 242 กรัม (967 กิโลแคลอรี)
-
+    1. BMR (Mifflin-St Jeor)
+       • ผู้ชาย: (10 × น้ำหนัก) + (6.25 × ส่วนสูง) − (5 × อายุ) + 5
+       • ผู้หญิง: (10 × น้ำหนัก) + (6.25 × ส่วนสูง) − (5 × อายุ) − 161
+    2. TDEE = BMR × ระดับกิจกรรม (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
+    3. สารอาหาร: โปรตีน 1.4 ก./กก. (4 kcal/ก.), ไขมัน 25% ของพลังงาน (9 kcal/ก.),
+       คาร์โบไฮเดรต = พลังงานที่เหลือ ÷ 4
+    ตัวอย่าง: ผู้หญิง 30 ปี 160 ซม. 55 กก. ออกกำลังกายเบาๆ → BMR 1,239 → TDEE ≈ 1,704 kcal
     */
 
+    const arr = [1.2, 1.375, 1.55, 1.725, 1.9];
 
-    const goal = 200;   // เป้าหมาย 200 นาทีต่อสัปดาห์
-    const totalEl = document.querySelector("#total");
-    const lastEl = document.querySelector("#last");
-    const message = document.querySelector("#message");
-    const countEl = document.querySelector("#count");
+    const setupView = document.querySelector("#setupView");
+    const mainView = document.querySelector("#mainView");
+    const nameInput = document.querySelector("#nameInput");
+    const birthInput = document.querySelector("#birthInput");
+    const weightInput = document.querySelector("#weightInput");
+    const heightInput = document.querySelector("#heightInput");
+    const levelInput = document.querySelector("#levelInput");
+    const eatInput = document.querySelector("#eatInput");
 
-    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
-    let total = Number(localStorage.getItem("totalMinutes")) || 0;
-    let last = localStorage.getItem("lastActivity") || "-";
-    let count = Number(localStorage.getItem("count")) || 0;
+    // แปลงตัวเลขเป็นข้อความแบบ str(float): 55 → "55.0", 55.5 → "55.5"
+    function floatStr(x) {
+      return Number.isInteger(x) ? x.toFixed(1) : String(x);
+    }
 
-    function show() {
-      totalEl.textContent = "สัปดาห์นี้รวม " + total + " นาที";
-      lastEl.textContent = "ล่าสุด: " + last;
-      countEl.textContent = "ออกกำลังกายไปแล้ว " + count + " ครั้ง";
-      if (total >= goal) {
-        message.className = "goal";
-        message.textContent = "ครบเป้าหมาย " + goal + " นาทีแล้ว เก่งมาก!";
-      } else {
-        message.className = "";
-        message.textContent = "อีก " + (goal - total) + " นาทีจะครบเป้าหมาย";
+    // หาอายุจากวันเกิด (ยังไม่ถึงวันเกิดปีนี้ ให้ลบ 1)
+    function getAge(birthdate) {
+      const today = new Date();
+      let age = today.getFullYear() - birthdate.getFullYear();
+      const monthDiff = today.getMonth() - birthdate.getMonth();
+      const dayDiff = today.getDate() - birthdate.getDate();
+      if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+        age--;
       }
+      return age;
+    }
+
+    // ===== ตรวจทีละช่อง: ตอบ true/false และเขียนคำเตือนใต้ช่อง =====
+    function setError(id, text) {
+      document.querySelector(id).textContent = text;
+      return text === "";
+    }
+
+    function checkName() {
+      return setError("#nameError", nameInput.value.trim() === "" ? "กรุณากรอกชื่อเล่น" : "");
+    }
+
+    function checkBirth() {
+      if (birthInput.value === "") return setError("#birthError", "กรุณาเลือกวันเกิด");
+      if (new Date(birthInput.value) > new Date()) return setError("#birthError", "วันเกิดต้องไม่เกินวันนี้");
+      return setError("#birthError", "");
+    }
+
+    function checkSex() {
+      const picked = document.querySelector('input[name="sex"]:checked');
+      return setError("#sexError", picked === null ? "กรุณาเลือกเพศ" : "");
+    }
+
+    function checkWeight() {
+      const w = Number(weightInput.value);
+      const bad = weightInput.value === "" || w < 20 || w > 300;
+      return setError("#weightError", bad ? "น้ำหนักต้องอยู่ระหว่าง 20–300 กก." : "");
+    }
+
+    function checkHeight() {
+      const h = Number(heightInput.value);
+      const bad = heightInput.value === "" || h < 100 || h > 250;
+      return setError("#heightError", bad ? "ส่วนสูงต้องอยู่ระหว่าง 100–250 ซม." : "");
+    }
+
+    function checkEat() {
+      const k = Number(eatInput.value);
+      const bad = eatInput.value === "" || k <= 0 || k > 5000;
+      return setError("#eatError", bad ? "กรอกแคลอรีมากกว่า 0 และไม่เกิน 5000 ต่อครั้ง" : "");
+    }
+
+    // ออกจากช่อง: ตรวจทันที / พิมพ์แก้: ถ้ามีคำเตือนค้างอยู่ ให้ตรวจใหม่
+    function watch(input, check, errorId) {
+      input.addEventListener("blur", check);
+      input.addEventListener("input", function () {
+        if (document.querySelector(errorId).textContent !== "") check();
+      });
+    }
+    watch(nameInput, checkName, "#nameError");
+    watch(weightInput, checkWeight, "#weightError");
+    watch(heightInput, checkHeight, "#heightError");
+    watch(eatInput, checkEat, "#eatError");
+    birthInput.addEventListener("change", checkBirth);
+    document.querySelectorAll('input[name="sex"]').forEach(function (r) {
+      r.addEventListener("change", checkSex);
+    });
+
+    // ===== ข้อมูลที่ใช้ตอนหน้า 2 =====
+    let target = 0;   // แคลที่ควรกินต่อวัน
+    let eaten = parseFloat(localStorage.getItem("Eaten")) || 0;
+    let last = localStorage.getItem("LastEat") || "-";
+
+    // ===== แสดงผล: เลือกว่าจะโชว์หน้าไหน =====
+    function show() {
+      const savedName = localStorage.getItem("Name");
+      const birthRaw = localStorage.getItem("Birth");
+
+      // ยังไม่มีข้อมูลพื้นฐาน → หน้ากรอกข้อมูล
+      if (savedName === null || birthRaw === null) {
+        setupView.classList.remove("hidden");
+        mainView.classList.add("hidden");
+        return;
+      }
+
+      // มีข้อมูลแล้ว → คำนวณแคลที่ควรกิน
+      const p1 = localStorage.getItem("P1") === "1" ? 1 : 0;
+      const p2 = parseFloat(localStorage.getItem("P2")) || 0;
+      const p3 = parseFloat(localStorage.getItem("P3")) || 0;
+      const p4 = parseInt(localStorage.getItem("P4")) || 0;
+      const age = getAge(new Date(birthRaw));
+
+      const bmr = (10*p2) + (6.25*p3) - (5*age) + 5*p1 - 161*(1-p1);
+      target = Math.round(bmr * (arr[p4] ?? arr[0]));
+
+      const protein = p2 * 1.4;
+      const fat = (target * 0.25) / 9;
+      const carb = (target - protein*4 - fat*9) / 4;
+
+      document.querySelector("#hello").textContent = "สวัสดี " + savedName + " (อายุ " + age + " ปี)";
+      document.querySelector("#target").textContent = target + " kcal";
+      document.querySelector("#macro").textContent = "โปรตีน " + Math.round(protein) + " ก. · ไขมัน "
+        + Math.round(fat) + " ก. · คาร์โบไฮเดรต " + Math.round(carb) + " ก.";
+
+      const remain = target - eaten;
+      document.querySelector("#eatenText").textContent = "วันนี้กินไปแล้ว " + Math.round(eaten) + " kcal";
+      document.querySelector("#lastText").textContent = "ล่าสุด: " + last;
+
+      const remainText = document.querySelector("#remainText");
+      const barFill = document.querySelector("#barFill");
+      barFill.style.width = Math.min(eaten / target * 100, 100) + "%";
+      if (remain >= 0) {
+        remainText.className = "goal";
+        remainText.textContent = "วันนี้ควรกินอีก " + Math.round(remain) + " kcal";
+        barFill.className = "";
+      } else {
+        remainText.className = "bad";
+        remainText.textContent = "เกินเป้าหมายไปแล้ว " + Math.round(-remain) + " kcal";
+        barFill.className = "over";
+      }
+
+      setupView.classList.add("hidden");
+      mainView.classList.remove("hidden");
     }
     show();
 
-    document.querySelector("#addBtn").addEventListener("click", function () {
-      const activity = document.querySelector("#activity").value;
-      const minutes = Number(document.querySelector("#minutes").value);
-      if (minutes <= 0) {
-        message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
+    // ===== ปุ่มบันทึกข้อมูลพื้นฐาน =====
+    document.querySelector("#saveInfoBtn").addEventListener("click", function () {
+      // ตรวจซ้ำทุกช่อง (เก็บผลในตัวแปรก่อน ทุกช่องจึงขึ้นเตือนครบ)
+      const okName = checkName();
+      const okBirth = checkBirth();
+      const okSex = checkSex();
+      const okWeight = checkWeight();
+      const okHeight = checkHeight();
+      const msg = document.querySelector("#setupMessage");
+      if (!(okName && okBirth && okSex && okWeight && okHeight)) {
+        msg.textContent = "กรุณาแก้ช่องที่มีคำเตือนก่อน";
         return;
       }
-      total = total + minutes;
-      last = activity + " " + minutes + " นาที";
-      localStorage.setItem("totalMinutes", total);
-      count = count + 1;
-      localStorage.setItem("lastActivity", last);
-      localStorage.setItem("count", count);
+      msg.textContent = "";
+
+      // วิธีเก็บ: เพศ ชาย="1" หญิง="0" / ที่เหลือเป็นข้อความ / น้ำหนัก-ส่วนสูงเป็นข้อความของทศนิยม
+      const p1 = Number(document.querySelector('input[name="sex"]:checked').value);
+      localStorage.setItem("Name", nameInput.value.trim());               // "ภัทร"
+      localStorage.setItem("Birth", birthInput.value);                    // "2010-05-14"
+      localStorage.setItem("P1", p1 === 1 ? "1" : "0");                   // ชาย "1" / หญิง "0"
+      localStorage.setItem("P2", floatStr(Number(weightInput.value)));    // "55.0"
+      localStorage.setItem("P3", floatStr(Number(heightInput.value)));    // "160.0"
+      localStorage.setItem("P4", String(Number(levelInput.value)));       // "0"–"4"
       show();
     });
 
-    document.querySelector("#resetBtn").addEventListener("click", function () {
-      total = 0;
+    // ===== ปุ่มบันทึกที่กินไป =====
+    document.querySelector("#eatBtn").addEventListener("click", function () {
+      if (!checkEat()) return;
+      const kcal = Number(eatInput.value);
+      eaten = eaten + kcal;
+      last = "กินเพิ่ม " + kcal + " kcal";
+      localStorage.setItem("Eaten", floatStr(eaten));
+      localStorage.setItem("LastEat", last);
+      eatInput.value = "";
+      show();
+    });
+
+    // ===== รีเซ็ตอาหารวันนี้ (ข้อมูลพื้นฐานยังอยู่) =====
+    document.querySelector("#resetFoodBtn").addEventListener("click", function () {
+      eaten = 0;
       last = "-";
-      localStorage.removeItem("totalMinutes");
-      count = 0;
-      localStorage.removeItem("lastActivity");
-      localStorage.removeItem("count");
+      localStorage.removeItem("Eaten");
+      localStorage.removeItem("LastEat");
+      show();
+    });
+
+    // ===== แก้ไข/รีเซ็ตข้อมูล: ลบทั้งหมด แล้วกลับไปหน้ากรอกข้อมูล =====
+    document.querySelector("#resetInfoBtn").addEventListener("click", function () {
+      ["Name", "Birth", "P1", "P2", "P3", "P4", "Eaten", "LastEat"].forEach(function (key) {
+        localStorage.removeItem(key);
+      });
+      eaten = 0;
+      last = "-";
+      nameInput.value = "";
+      birthInput.value = "";
+      document.querySelectorAll('input[name="sex"]').forEach(function (r) { r.checked = false; });
+      weightInput.value = "";
+      heightInput.value = "";
+      levelInput.value = "0";
       show();
     });
   </script>
