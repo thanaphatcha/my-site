@@ -1,1 +1,391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จองห้องศูนย์วิทยบริการ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Kanit, sans-serif; max-width: 800px; margin: 0 auto; padding: 28px 20px 48px; background: #EEF2FB; color: #1D1B33; line-height: 1.5; }
+    h1 { color: #1800AD; font-size: 30px; font-weight: 600; line-height: 1.3; margin: 0 0 24px; }
+    h2 { font-size: 22px; font-weight: 500; margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #1800AD; outline-offset: 2px; }
 
+    /* ชื่อชั้น + ปุ่มสลับชั้น */
+    .floorBar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    #floorButton { min-height: 44px; padding: 0 18px; border: 2px solid #1D1B33; border-radius: 2px; background: white; font-weight: 500; }
+    #floorButton:hover { background: #1D1B33; color: white; }
+
+    /* แผนที่ */
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font-size: 16px; text-anchor: middle; fill: #1D1B33; }
+    .room { cursor: pointer; outline: none; }
+    .room .shape { stroke: #1D1B33; stroke-width: 2.5; }
+    .room text { font-weight: 600; font-size: 19px; }
+    .yellow .shape { fill: #FFD000; }
+    .red .shape { fill: #C9402F; }
+    .red text { fill: white; }
+    .room:hover .shape { fill: #1800AD; }
+    .room:hover text { fill: white; }
+    .room:focus-visible .shape { stroke: #1800AD; stroke-width: 7; }
+    .room.full .shape { fill: #B9BECC; }
+    .room.full text { fill: #1D1B33; }
+
+    /* ห้องที่ยังว่าง ใต้แผนที่ */
+    .rooms { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 8px; }
+    .rooms button { border: 0; background: none; padding: 8px 0; min-width: 28px; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* สถานะการเชื่อมต่อฐานข้อมูล */
+    #dbStatus { margin: 16px 0 0; font-size: 15px; color: #4E5464; overflow-wrap: anywhere; }
+    #dbStatus.ok { color: #14693A; }
+    #dbStatus.fail { color: #B3261E; }
+
+    /* หน้าต่างจองห้อง */
+    dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 22px; border: 2px solid #1D1B33; background: white; color: #1D1B33; }
+    dialog::backdrop { background: rgba(29, 27, 51, .55); }
+    .top { display: flex; justify-content: space-between; align-items: start; }
+    .top h2 { font-size: 24px; font-weight: 600; margin: 0; }
+    .top button { border: 0; background: none; padding: 4px 0 4px 16px; text-decoration: underline; }
+    #dialogDate { margin: 0 0 12px; color: #4E5464; }
+    #slots label { display: flex; align-items: center; gap: 12px; min-height: 38px; border-top: 1px solid #C9D0E2; cursor: pointer; }
+    #slots label:last-child { border-bottom: 1px solid #C9D0E2; }
+    #slots label:has(:checked) { background: #FFF0B0; }
+    #slots label:has(:disabled) { cursor: default; color: #5E6472; }
+    #slots input { width: 18px; height: 18px; margin: 0 0 0 6px; accent-color: #1800AD; }
+    #slots .time { width: 104px; flex: none; }
+    #slots .who { overflow-wrap: anywhere; }
+    .fields { display: grid; grid-template-columns: 1fr 110px; gap: 12px; margin-top: 16px; }
+    .fields input { width: 100%; height: 44px; padding: 0 10px; border: 1px solid #5E6472; border-radius: 0; background: white; }
+    #message { min-height: 24px; margin: 10px 0; }
+    #bookButton { width: 100%; height: 48px; border: 0; background: #1800AD; color: white; font-weight: 500; }
+    #bookButton:hover { background: #1D1B33; }
+
+    @media (max-width: 760px) {
+      body { padding: 20px 14px 40px; }
+      h1 { font-size: 26px; }
+      svg text { font-size: 18px; }
+      .room text { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>จองห้องศูนย์วิทยบริการ</h1>
+
+  <div class="floorBar">
+    <h2 id="floorTitle">ชั้น 1</h2>
+    <button id="floorButton" >ขึ้นไปชั้น 2</button>
+  </div>
+
+  <div>
+    <section id="floor1">
+      <svg viewBox="16 12 606 347" role="group" aria-label="แผนที่ชั้น 1">
+        <rect x="18" y="14" width="602" height="343" fill="white"/>
+        <!-- โซนทั่วไป (กดไม่ได้) -->
+        <rect x="163" y="14" width="457" height="193" fill="#F8E7A8"/>
+        <rect x="18" y="14" width="145" height="68" fill="#A9DEDB"/>
+        <rect x="18" y="92" width="145" height="115" fill="#8ED6AC"/>
+        <rect x="18" y="207" width="602" height="150" fill="#FBF1CC"/>
+        <rect x="499" y="207" width="121" height="103" fill="#D3D8E6"/>
+        <rect x="218" y="185" width="223" height="67" fill="#D3D8E6"/>
+        <text x="90" y="54">ห้องน้ำ</text>
+        <text x="90" y="144">โซน</text>
+        <text x="90" y="167">โต๊ะญี่ปุ่น</text>
+        <text x="392" y="66">โซนหนังสือ ชั้น 1</text>
+        <text x="330" y="224">เคาน์เตอร์บริการ</text>
+        <text x="560" y="252">โซนที่นั่ง</text>
+        <text x="560" y="275">ข้างทางออก</text>
+        <text x="258" y="313">โถงศูนย์วิทยบริการ</text>
+        <!-- ห้องที่จองได้ -->
+        <g tabindex="0" role="button" class="room yellow" data-room="CO1">
+          <rect class="shape" x="218" y="112" width="223" height="73"/>
+          <text x="330" y="156">Co-Working 1</text>
+        </g>
+      </svg>
+    </section>
+
+    <section id="floor2" hidden>
+      <svg viewBox="10 8 619 360" role="group" aria-label="แผนที่ชั้น 2">
+        <rect x="12" y="10" width="615" height="356" fill="white"/>
+        <!-- โซนทั่วไป (กดไม่ได้) -->
+        <rect x="12" y="10" width="615" height="166" fill="#F8E7A8"/>
+        <rect x="12" y="10" width="115" height="71" fill="#A9DEDB"/>
+        <rect x="12" y="81" width="196" height="95" fill="#FFCF7D"/>
+        <rect x="298" y="176" width="64" height="30" fill="#F3DC83"/>
+        <rect x="12" y="206" width="615" height="160" fill="#F8E7A8"/>
+        <text x="69" y="51">ห้องน้ำ</text>
+        <text x="78" y="126">โซนหนังสือ</text>
+        <text x="78" y="149">สอวน.</text>
+        <text x="418" y="66">โซนหนังสือ ชั้น 2</text>
+        <text x="180" y="292">โซนโต๊ะคอมพิวเตอร์</text>
+        <!-- ห้องที่จองได้ -->
+        <g tabindex="0" role="button" class="room red" data-room="R1">
+          <path class="shape" d="M208 81 H146 A62 62 0 0 0 208 143 Z"/>
+          <text x="184" y="111">R1</text>
+        </g>
+        <g tabindex="0" role="button" class="room red" data-room="R2">
+          <path class="shape" d="M208 81 H270 A62 62 0 0 1 208 143 Z"/>
+          <text x="232" y="111">R2</text>
+        </g>
+        <g tabindex="0" role="button" class="room red" data-room="R3">
+          <path class="shape" d="M417 176 H355 A62 62 0 0 1 417 114 Z"/>
+          <text x="393" y="160">R3</text>
+        </g>
+        <g tabindex="0" role="button" class="room red" data-room="R4">
+          <path class="shape" d="M417 176 H479 A62 62 0 0 0 417 114 Z"/>
+          <text x="441" y="160">R4</text>
+        </g>
+        <g tabindex="0" role="button" class="room yellow" data-room="CO2">
+          <rect class="shape" x="379" y="267" width="247" height="98"/>
+          <text x="503" y="323">Co-Working 2</text>
+        </g>
+      </svg>
+    </section>
+  </div>
+
+  <!-- ห้องที่ยังว่าง (ห้องที่เต็มแล้วจะถูกซ่อน) -->
+  <div class="rooms">
+    <span id="freeTitle"></span>
+    <button data-room="CO1">Co-Working 1</button>
+    <button data-room="CO2">Co-Working 2</button>
+    <button data-room="R1">R1</button>
+    <button data-room="R2">R2</button>
+    <button data-room="R3">R3</button>
+    <button data-room="R4">R4</button>
+  </div>
+
+  <!-- สถานะการเชื่อมต่อฐานข้อมูล -->
+  <p id="dbStatus" role="status">กำลังเช็กการเชื่อมต่อฐานข้อมูล...</p>
+
+  <!-- หน้าต่างที่เด้งขึ้นมาเมื่อกดห้อง -->
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="top">
+      <h2 id="dialogTitle"></h2>
+      <button type="button" id="closeButton">ปิด</button>
+    </div>
+    <p id="dialogDate"></p>
+    <form id="form" novalidate>
+      <div id="slots"></div>
+      <div class="fields">
+        <label>ชื่อคนจอง <input id="name" maxlength="60" autocomplete="name"></label>
+        <label>ชั้น/ห้อง <input id="classroom" maxlength="20" placeholder="เช่น 5/3"></label>
+      </div>
+      <p id="message" role="status"></p>
+      <button id="bookButton">จองห้อง</button>
+    </form>
+  </dialog>
+
+  <script>
+    // ===== 1) เชื่อมต่อ Supabase (ของเดิม) =====
+    const SUPABASE_URL = "https://wpsachxdcmjqnlahmjio.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0s6FzcPRzJuwc65qVJGL1Q_3VTWtuNg";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // เช็กว่าเชื่อมต่อสำเร็จไหม โดยลองอ่านตาราง bookings 1 แถว
+    async function checkConnection() {
+      const dbStatus = document.querySelector("#dbStatus");
+      const { error } = await db.from("bookings").select("id").limit(1);
+
+      if (!error) {
+        dbStatus.className = "ok";
+        dbStatus.textContent = "เชื่อมต่อฐานข้อมูลสำเร็จ";
+      } else if (error.code === "PGRST205") {   // PGRST205 = ไม่พบตาราง
+        dbStatus.className = "fail";
+        dbStatus.textContent = "เชื่อมต่อ Supabase ได้ แต่ยังไม่มีตาราง bookings ให้รันไฟล์ bookings.sql ก่อน";
+      } else {
+        dbStatus.className = "fail";
+        dbStatus.textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ: " + error.message;
+      }
+    }
+    checkConnection();
+
+    // ===== 2) ตัวแปรของแต่ละห้อง: เอาค่าจาก Supabase มาแทนตรงนี้ =====
+    // แต่ละตัวเป็นรายการจองของห้องนั้น   [] = ว่างทุกช่วง
+    // hour คือชั่วโมงที่เริ่ม เช่น 9 = 09:00–10:00
+    let co1 = [];   // Co-Working 1
+    let co2 = [];   // Co-Working 2
+    let r1 = [];    // ห้อง R1
+    let r2 = [];    // ห้อง R2
+    let r3 = [];    // ห้อง R3
+    let r4 = [];    // ห้อง R4
+
+    // ===== 3) ตัวแปรของสิ่งที่ผู้ใช้เลือกอยู่ (หน้าเว็บใส่ค่าให้เอง) =====
+    let selectedDate = "";   // วันที่จะจอง = พรุ่งนี้ เช่น "2026-12-26"
+    let selectedRoom = "";   // ห้องที่กด: "CO1" "CO2" "R1" "R2" "R3" "R4"
+
+    // ===== 4) ดึงการจอง =====
+    // ทำงานตอนเปิดหน้าเว็บ และหลังจองเสร็จ
+    async function loadBookings() {
+      const { data, error } = await db.from("bookings")
+        .select("*")
+        .eq("booking_date", selectedDate);
+
+      if (error) {
+        showMessage("โหลดการจองไม่สำเร็จ: " + error.message);
+        return;
+      }
+
+      // แยกแถวที่ได้มาใส่ตัวแปรของแต่ละห้อง
+      co1 = data.filter((b) => b.room === "CO1");
+      co2 = data.filter((b) => b.room === "CO2");
+      r1 = data.filter((b) => b.room === "R1");
+      r2 = data.filter((b) => b.room === "R2");
+      r3 = data.filter((b) => b.room === "R3");
+      r4 = data.filter((b) => b.room === "R4");
+
+      showRooms();   // วาดหน้าเว็บใหม่ตามค่าล่าสุด
+    }
+
+    // ===== 5) บันทึกการจอง =====
+    // ทำงานตอนกดปุ่ม "จองห้อง" และกรอกครบแล้ว
+    async function saveBooking(room, date, hour, name, classroom) {
+      showMessage("กำลังจอง...");
+      const { error } = await db.from("bookings").insert({
+        room: room,
+        booking_date: date,
+        hour: hour,
+        name: name,
+        classroom: classroom
+      });
+
+      if (error && error.code === "23505") {   // 23505 = ข้อมูลซ้ำ มีคนจองช่วงนี้ไปก่อน
+        await loadBookings();
+        showMessage("มีคนจองช่วงนี้ไปแล้ว เลือกเวลาอื่น");
+      } else if (error) {
+        showMessage("จองไม่สำเร็จ: " + error.message);
+      } else {
+        await loadBookings();
+        showMessage("จองแล้ว " + timeText(hour));
+      }
+    }
+
+    // ===== จากตรงนี้ลงไปเป็นส่วนแสดงผล ไม่ต้องแก้ก็ได้ =====
+    const OPEN = 8;    // เปิด 08:00
+    const CLOSE = 17;  // ปิด 17:00
+    const ROOM_NAMES = {
+      CO1: "Co-Working 1", CO2: "Co-Working 2",
+      R1: "ห้อง R1", R2: "ห้อง R2", R3: "ห้อง R3", R4: "ห้อง R4"
+    };
+    const dialog = document.querySelector("#dialog");
+    const slots = document.querySelector("#slots");
+
+    // จับคู่ชื่อห้องกับตัวแปรของห้อง
+    function getBookings(room) {
+      if (room === "CO1") return co1;
+      if (room === "CO2") return co2;
+      if (room === "R1") return r1;
+      if (room === "R2") return r2;
+      if (room === "R3") return r3;
+      if (room === "R4") return r4;
+    }
+
+    function showMessage(text) {
+      document.querySelector("#message").textContent = text;
+    }
+
+    function timeText(hour) {
+      const two = (n) => String(n).padStart(2, "0") + ":00";
+      return two(hour) + "–" + two(hour + 1);
+    }
+
+    // อัปเดตว่าห้องไหนยังว่าง (เต็ม = จองครบทุกชั่วโมงแล้ว)
+    function showRooms() {
+      let freeCount = 0;
+      for (const room in ROOM_NAMES) {
+        const isFull = getBookings(room).length >= CLOSE - OPEN;
+        if (!isFull) freeCount++;
+
+        const shape = document.querySelector("svg [data-room=" + room + "]");
+        shape.classList.toggle("full", isFull);
+        shape.setAttribute("aria-label", ROOM_NAMES[room] + (isFull ? " เต็มแล้ว" : " ว่าง"));
+        document.querySelector("button[data-room=" + room + "]").hidden = isFull;
+      }
+      document.querySelector("#freeTitle").textContent =
+        freeCount > 0 ? "ตอนนี้ยังว่างให้จอง:" : "ตอนนี้เต็มทุกห้องแล้ว";
+      if (selectedRoom) showSlots();
+    }
+
+    // แสดงแต่ละชั่วโมงของห้องที่กด ว่าว่างหรือใครจอง
+    function showSlots() {
+      slots.replaceChildren();
+      for (let hour = OPEN; hour < CLOSE; hour++) {
+        const booking = getBookings(selectedRoom).find((b) => b.hour === hour);
+        const row = document.createElement("label");
+        const radio = document.createElement("input");
+        const time = document.createElement("span");
+        const who = document.createElement("span");
+
+        radio.type = "radio";
+        radio.name = "hour";
+        radio.value = hour;
+        radio.disabled = Boolean(booking);
+        time.className = "time";
+        time.textContent = timeText(hour);
+        who.className = "who";
+        who.textContent = booking ? "จองโดย " + booking.name + " (" + booking.classroom + ")" : "ว่าง";
+
+        row.append(radio, time, who);
+        slots.append(row);
+      }
+    }
+
+    // กดห้อง = เปิดหน้าต่างจอง
+    function openRoom(room) {
+      selectedRoom = room;
+      document.querySelector("#dialogTitle").textContent = ROOM_NAMES[room];
+      showMessage("");
+      showSlots();
+      dialog.showModal();
+    }
+
+    for (const element of document.querySelectorAll("[data-room]")) {
+      element.onclick = () => openRoom(element.dataset.room);
+      element.onkeydown = (event) => {   // ให้กดด้วยคีย์บอร์ดได้
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openRoom(element.dataset.room);
+        }
+      };
+    }
+    document.querySelector("#closeButton").onclick = () => dialog.close();
+    dialog.onclick = (event) => { if (event.target === dialog) dialog.close(); };
+
+    // กดปุ่มจอง = เช็คว่ากรอกครบ แล้วส่งค่าให้ saveBooking
+    document.querySelector("#form").onsubmit = (event) => {
+      event.preventDefault();
+      const picked = document.querySelector("#slots input:checked");
+      const name = document.querySelector("#name").value.trim();
+      const classroom = document.querySelector("#classroom").value.trim();
+      if (!picked) return showMessage("เลือกเวลาก่อน");
+      if (!name) return showMessage("กรอกชื่อ");
+      if(classroom[1]!=='/' || (classroom.length!==3 && !(classroom[3]==='0' && classroom[2]==='1')) || !classroom) return showMessage("กรอกชั้น/ห้อง เช่น 4/6");
+      saveBooking(selectedRoom, selectedDate, Number(picked.value), name, classroom);
+    };
+
+    // ปุ่มสลับชั้น
+    let floor = 1;
+    const floorButton = document.querySelector("#floorButton");
+    floorButton.onclick = () => {
+      floor = floor === 1 ? 2 : 1;
+      document.querySelector("#floor1").hidden = floor !== 1;
+      document.querySelector("#floor2").hidden = floor !== 2;
+      document.querySelector("#floorTitle").textContent = "ชั้น " + floor;
+      floorButton.textContent = floor === 1 ? "ขึ้นไปชั้น 2" : "ลงไปชั้น 1";
+    };
+
+    // วันที่จะจอง: วันนี้ + 1 = พรุ่งนี้
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    selectedDate = date.getFullYear() + "-" + month + "-" + day;
+    document.querySelector("#dialogDate").textContent = "จองสำหรับพรุ่งนี้ " +
+      date.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    loadBookings();
+  </script>
+</body>
+</html>
